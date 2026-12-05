@@ -1,0 +1,85 @@
+name: publicar
+
+run-name: publicar ${{ github.ref_name }}
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  VERSION: ${{ github.ref_name }}
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ejecutar pruebas
+        run: node --test
+
+  publicar:
+    needs: pruebas
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    outputs:
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar sitio
+        env:
+          API_URL: ${{ vars.API_URL }}
+          EQUIPO: ${{ vars.EQUIPO }}
+        run: |
+          test -n "$API_URL"
+          test -n "$EQUIPO"
+
+          mkdir _sitio
+          cp *.html *.js *.css _sitio/
+
+          cat > _sitio/config.js <<EOF
+          window.PULSO_CONFIG = {
+            apiUrl: "$API_URL",
+            equipo: "$EQUIPO",
+            version: "$VERSION"
+          };
+          EOF
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _sitio
+
+      - name: Desplegar
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+  comprobar:
+    needs: publicar
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verificar producción
+        run: |
+          node scripts/comprobar-publicacion.mjs "${{ needs.publicar.outputs.url }}" --version "$VERSION"

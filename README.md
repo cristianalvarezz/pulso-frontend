@@ -129,4 +129,6 @@ Acepta peticiones desde `https://*.github.io` y desde `localhost`. Limita los vo
 | El workflow no aparece en *Actions* | El archivo no está en `.github/workflows/` o no está en la rama `main` |
 | `Resource not accessible by integration` | Faltan `permissions:` (`pages: write`, `id-token: write`) |
 | La página carga pero no vota | Abran la consola del navegador (F12): ¿a qué dirección llama? ¿hay un error de CORS? |
-| La comprobación espera y termina sin la versión | Pages tarda un poco. Si pasan 3 minutos, revisen que el job de publicar terminó bien |
+| La comprobación espera y termina sin la versión | Pages tarda un poco. Si pasan 3 minutos, revisen que el job de publicar terminó bien |## Taller Estud-IA
+
+Validación de CI/CD y rollback con GitHub Actions.
